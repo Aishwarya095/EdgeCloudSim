@@ -168,5 +168,7 @@ def run_validation(csv_path):
     print("=" * 70)
 
 if __name__ == "__main__":
-    csv_file = sys.argv[1] if len(sys.argv) > 1 else "/home/aishwarya/EdgeCloudSim/data/generated/task_offloading_dataset.csv"
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+    default_csv = os.path.join(root_dir, "data", "generated", "task_offloading_dataset.csv")
+    csv_file = sys.argv[1] if len(sys.argv) > 1 else default_csv
     run_validation(csv_file)

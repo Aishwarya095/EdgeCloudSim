@@ -22,11 +22,11 @@
 ## 1. Task Generation Architecture
 
 ### 1.1 Source Files and Classes Responsible
-- **`IdleActiveLoadGenerator.java`** ([`src/edu/boun/edgecloudsim/task_generator/IdleActiveLoadGenerator.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/task_generator/IdleActiveLoadGenerator.java)): Generates the discrete workload sequence prior to simulation execution.
-- **`TaskProperty.java`** ([`src/edu/boun/edgecloudsim/utils/TaskProperty.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/utils/TaskProperty.java)): Holds initial task metadata (length, payload, task type, submission time).
-- **`SimManager.java`** ([`src/edu/boun/edgecloudsim/core/SimManager.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/core/SimManager.java)): Manages the event loop, scheduling `CREATE_TASK` simulation events at each task's `startTime`.
-- **`ContinuumMobileDeviceManager.java`** ([`src/edu/boun/edgecloudsim/applications/continuum/ContinuumMobileDeviceManager.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumMobileDeviceManager.java)): Receives task requests and creates concrete `Task` instances.
-- **`Task.java`** ([`src/edu/boun/edgecloudsim/edge_client/Task.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/edge_client/Task.java)): The actual CloudSim Cloudlet instance executed by the simulator.
+- **`IdleActiveLoadGenerator.java`** ([`src/edu/boun/edgecloudsim/task_generator/IdleActiveLoadGenerator.java`](../../src/edu/boun/edgecloudsim/task_generator/IdleActiveLoadGenerator.java)): Generates the discrete workload sequence prior to simulation execution.
+- **`TaskProperty.java`** ([`src/edu/boun/edgecloudsim/utils/TaskProperty.java`](../../src/edu/boun/edgecloudsim/utils/TaskProperty.java)): Holds initial task metadata (length, payload, task type, submission time).
+- **`SimManager.java`** ([`src/edu/boun/edgecloudsim/core/SimManager.java`](../../src/edu/boun/edgecloudsim/core/SimManager.java)): Manages the event loop, scheduling `CREATE_TASK` simulation events at each task's `startTime`.
+- **`ContinuumMobileDeviceManager.java`** ([`src/edu/boun/edgecloudsim/applications/continuum/ContinuumMobileDeviceManager.java`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumMobileDeviceManager.java)): Receives task requests and creates concrete `Task` instances.
+- **`Task.java`** ([`src/edu/boun/edgecloudsim/edge_client/Task.java`](../../src/edu/boun/edgecloudsim/edge_client/Task.java)): The actual CloudSim Cloudlet instance executed by the simulator.
 
 ### 1.2 Task Representation and CloudSim Integration
 Tasks are **not** mock logs or data rows; they are genuine **CloudSim Cloudlets**:
@@ -63,7 +63,7 @@ task.setTaskType(edgeTask.getTaskType());
 ```
 
 ### 1.3 Workload Characteristics and Generation Mechanics
-1. **Application Profiles:** Configured in [`scripts/continuum/config/applications.xml`](file:///home/aishwarya/EdgeCloudSim/scripts/continuum/config/applications.xml), defining 4 realistic mobile applications:
+1. **Application Profiles:** Configured in [`scripts/continuum/config/applications.xml`](../../scripts/continuum/config/applications.xml), defining 4 realistic mobile applications:
    - `HEALTH_MONITORING` (Type 0): 3,000 MI, 50 KB upload, 20 KB download, delay sensitivity 0.80.
    - `AUGMENTED_REALITY` (Type 1): 10,000 MI, 1,500 KB upload, 200 KB download, delay sensitivity 0.95.
    - `INFOTAINMENT_STREAMING` (Type 2): 16,000 MI, 250 KB upload, 2,500 KB download, delay sensitivity 0.40.
@@ -82,7 +82,7 @@ task.setTaskType(edgeTask.getTaskType());
 
 ## 2. Offloading Decision Pipeline
 
-The offloading decision logic is centralized in [`ContinuumEdgeOrchestrator.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java) in method `getDeviceToOffload(Task task)`.
+The offloading decision logic is centralized in [`ContinuumEdgeOrchestrator.java`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java) in method `getDeviceToOffload(Task task)`.
 
 ```mermaid
 flowchart TD
@@ -105,7 +105,7 @@ flowchart TD
    - Computes candidate latency and energy for Local, Edge, and Cloud tiers.
    - Evaluates weighted multi-objective cost: $\text{Cost} = \alpha \cdot \text{Latency} + (1 - \alpha) \cdot 0.25 \cdot \text{Energy}$.
    - Selects feasible destination with the minimum cost.
-   - Logs sample to [`task_offloading_dataset.csv`](file:///home/aishwarya/EdgeCloudSim/data/generated/task_offloading_dataset.csv) strictly when `ContinuumDatasetLogger.isLoggingEnabled()` is true.
+   - Logs sample to [`task_offloading_dataset.csv`](../../data/generated/task_offloading_dataset.csv) strictly when `ContinuumDatasetLogger.isLoggingEnabled()` is true.
 2. **`FUZZY_LOGIC`:**
    - Evaluates 5 runtime inputs via `ContinuumFuzzyController.java`: `cpuDemand`, `delaySensitivity`, `localVmUtil`, `edgeVmUtil`, and `wanDelay`.
    - Executes 12 Mamdani min-max rules and centroid of singletons defuzzification.
@@ -139,7 +139,7 @@ flowchart TD
 ## 3. Task Dispatch and CloudSim Broker Binding
 
 ### 3.1 Trace from Task Generation to Cloudlet Submission
-The dispatch pipeline follows a strict, asynchronous call sequence in [`ContinuumMobileDeviceManager.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumMobileDeviceManager.java):
+The dispatch pipeline follows a strict, asynchronous call sequence in [`ContinuumMobileDeviceManager.java`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumMobileDeviceManager.java):
 
 ```mermaid
 sequenceDiagram
@@ -236,7 +236,7 @@ In `ContinuumMobileDeviceManager.processCloudletReturn(SimEvent ev)`:
 
 ## 5. Performance Metrics Verification
 
-All performance metrics reported by EdgeCloudSim originate from actual lifecycle simulation events in [`SimLogger.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/utils/SimLogger.java).
+All performance metrics reported by EdgeCloudSim originate from actual lifecycle simulation events in [`SimLogger.java`](../../src/edu/boun/edgecloudsim/utils/SimLogger.java).
 
 | Metric | Source Field / Method in SimLogger | Calculation Origin | Actual Simulated Event vs Heuristic |
 | :--- | :--- | :--- | :---: |

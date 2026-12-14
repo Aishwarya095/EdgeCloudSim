@@ -172,10 +172,11 @@ def run_verification(weights_json_path, pt_model_path, dataset_csv_path, seed=42
 
 
 if __name__ == "__main__":
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
     parser = argparse.ArgumentParser()
-    parser.add_argument("--weights-json", type=str, default="/home/aishwarya/EdgeCloudSim/models/mlp/mlp_weights.json")
-    parser.add_argument("--pt-model", type=str, default="/home/aishwarya/EdgeCloudSim/models/mlp/mlp_model.pt")
-    parser.add_argument("--dataset", type=str, default="/home/aishwarya/EdgeCloudSim/data/generated/task_offloading_dataset.csv")
+    parser.add_argument("--weights-json", type=str, default=os.path.join(root_dir, "models", "mlp", "mlp_weights.json"))
+    parser.add_argument("--pt-model", type=str, default=os.path.join(root_dir, "models", "mlp", "mlp_model.pt"))
+    parser.add_argument("--dataset", type=str, default=os.path.join(root_dir, "data", "generated", "task_offloading_dataset.csv"))
     parser.add_argument("--seed", type=int, default=42)
 
     args = parser.parse_args()

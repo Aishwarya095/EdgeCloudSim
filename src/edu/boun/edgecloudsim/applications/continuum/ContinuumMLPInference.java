@@ -135,7 +135,7 @@ public class ContinuumMLPInference {
         candidates.add("models/mlp/mlp_weights.json");
         candidates.add("../models/mlp/mlp_weights.json");
         candidates.add("../../models/mlp/mlp_weights.json");
-        candidates.add("/home/aishwarya/EdgeCloudSim/models/mlp/mlp_weights.json");
+        candidates.add("../../../models/mlp/mlp_weights.json");
 
         File found = null;
         for (String c : candidates) {

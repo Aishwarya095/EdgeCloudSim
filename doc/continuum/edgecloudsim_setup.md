@@ -27,35 +27,39 @@ As per explicit operational guidelines to safeguard virtual machine disk space:
 ## 3. Directory Layout
 
 ```
-/home/aishwarya/EdgeCloudSim/
+EdgeCloudSim/
 ├── bin/                             # Compiled Java class files
 ├── data/
 │   └── generated/
 │       └── task_offloading_dataset.csv # Generated 18,187-sample simulation dataset
-├── docs/
-│   ├── edgecloudsim_setup.md        # Environment setup and baseline verification
-│   ├── dataset_generation.md        # Oracle formulation and dataset analysis
-│   └── custom_project_mapping.md    # Mapping from sdp_pro to EdgeCloudSim
+├── doc/
+│   ├── continuum/                   # Continuum setup, mapping, and audit docs
+│   └── images/                      # Upstream diagrams & screenshots
 ├── lib/                             # Official bundled dependencies
 │   ├── cloudsim-7.0.0-alpha.jar
 │   ├── commons-math3-3.6.1.jar
 │   ├── colt.jar
 │   ├── jFuzzyLogic_v3.0.jar
 │   └── weka.jar
+├── models/mlp/                      # Trained MLP checkpoint, exported JSON weights & scaler
+├── results/                         # Benchmark and MLP evaluation reports
 ├── scripts/
-│   ├── continuum/                   # Custom continuum runner and scenario configs
+│   ├── continuum/                   # Continuum runner, benchmark, configs, and Python tools
 │   │   ├── config/                  # properties and XML descriptors
+│   │   ├── python/                  # Dataset validation, MLP training & export verification
 │   │   ├── compile.sh
-│   │   └── runner.sh
-│   ├── tutorial2/                   # Baseline mobile processing verification
-│   └── validate_dataset.py          # Zero-dependency dataset validation tool
+│   │   ├── runner.sh
+│   │   └── run_benchmark.py
+│   └── tutorial2/                   # Baseline mobile processing verification
 └── src/
     └── edu/boun/edgecloudsim/
         ├── applications/
-        │   └── continuum/           # Primary 3-tier continuum application
+        │   └── continuum/           # Primary 3-tier continuum application & tests
         │       ├── ContinuumMainApp.java
         │       ├── ContinuumScenarioFactory.java
         │       ├── ContinuumEdgeOrchestrator.java
+        │       ├── ContinuumFuzzyController.java
+        │       ├── ContinuumMLPInference.java
         │       ├── ContinuumMobileDeviceManager.java
         │       ├── ContinuumNetworkModel.java
         │       └── ContinuumDatasetLogger.java

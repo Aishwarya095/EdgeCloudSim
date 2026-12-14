@@ -67,10 +67,7 @@ public class TestContinuumMLPInference {
         // Test Group 3: Numerical Parity Against PyTorch Reference Samples
         // ---------------------------------------------------------------------
         System.out.println("\n--- Test Group 3: Numerical Parity Against PyTorch (206 Test Samples) ---");
-        File refFile = new File("models/mlp/test_reference_samples.json");
-        if (!refFile.exists()) {
-            refFile = new File("/home/aishwarya/EdgeCloudSim/models/mlp/test_reference_samples.json");
-        }
+        File refFile = resolveReferenceFile();
         assertTrue("Reference test file exists", refFile.exists(), "Missing " + refFile.getAbsolutePath());
 
         List<RefSample> refSamples = loadReferenceSamples(refFile);
@@ -198,6 +195,25 @@ public class TestContinuumMLPInference {
             System.exit(1);
         }
         System.out.println("======================================================================");
+    }
+
+    private static File resolveReferenceFile() {
+        String[] candidates = {
+            System.getProperty("edgecloudsim.mlp.test_samples", ""),
+            "models/mlp/test_reference_samples.json",
+            "../models/mlp/test_reference_samples.json",
+            "../../models/mlp/test_reference_samples.json",
+            "../../../models/mlp/test_reference_samples.json"
+        };
+        for (String c : candidates) {
+            if (c != null && !c.trim().isEmpty()) {
+                File f = new File(c.trim());
+                if (f.exists() && f.isFile()) {
+                    return f;
+                }
+            }
+        }
+        return new File("models/mlp/test_reference_samples.json");
     }
 
     private static class RefSample {

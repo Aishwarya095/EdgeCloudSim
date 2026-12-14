@@ -101,14 +101,14 @@ Tracing the runtime execution path during Continuum simulation runs:
 ```
 
 ### Direct Answers to Trace Questions:
-1. **Which orchestrator is instantiated?** `ContinuumEdgeOrchestrator` ([`ContinuumScenarioFactory.java:34`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumScenarioFactory.java#L34)).
+1. **Which orchestrator is instantiated?** `ContinuumEdgeOrchestrator` ([`ContinuumScenarioFactory.java:34`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumScenarioFactory.java#L34)).
 2. **Which policy string is passed to it?** `"OBJECTIVE_ORACLE"` (loaded from `continuum_*.properties` line 34).
 3. **Is the fuzzy controller called anywhere in this path?** **NO.** `FuzzyLogicController` is not imported, instantiated, or referenced.
 4. **Is an MLP model loaded or called anywhere?** **NO.** No neural network or inference runtime is called.
-5. **Which network model is actually active?** `ContinuumNetworkModel` ([`ContinuumScenarioFactory.java:44`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumScenarioFactory.java#L44)).
+5. **Which network model is actually active?** `ContinuumNetworkModel` ([`ContinuumScenarioFactory.java:44`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumScenarioFactory.java#L44)).
 6. **Which classes handle task dispatch and VM selection?**
-   - Task dispatch: `ContinuumMobileDeviceManager.submitTask` ([`ContinuumMobileDeviceManager.java:142-202`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumMobileDeviceManager.java#L142-L202)).
-   - VM selection: `ContinuumEdgeOrchestrator.getVmToOffload` ([`ContinuumEdgeOrchestrator.java:181-229`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java#L181-L229)).
+   - Task dispatch: `ContinuumMobileDeviceManager.submitTask` ([`ContinuumMobileDeviceManager.java:142-202`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumMobileDeviceManager.java#L142-L202)).
+   - VM selection: `ContinuumEdgeOrchestrator.getVmToOffload` ([`ContinuumEdgeOrchestrator.java:181-229`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java#L181-L229)).
 7. **Which performance metrics are currently collected, and where?**
    - Per-task decision-time state & oracle targets: `ContinuumDatasetLogger` -> `data/generated/task_offloading_dataset.csv`.
    - Macro simulation statistics (service time, drop rates, utilizations): `SimLogger` -> console and `scripts/continuum/output/*/SIMRESULT_*`.
@@ -129,14 +129,14 @@ Tracing the runtime execution path during Continuum simulation runs:
 | **Local Device Delay** | Returns `0.0` ms | Returns `0.0` s |
 
 ### Technical Verification:
-In [`ContinuumNetworkModel.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumNetworkModel.java#L148-L166), `calculateWlanDelay` and `calculateWanDelay` index the empirical arrays using `Math.min(numOfUsers, experimentalWlanDelay.length - 1)` without calling `uploadStarted`. Thus, when `ContinuumEdgeOrchestrator` queries link delays to evaluate candidate tiers, **the simulation state is strictly unperturbed**.
+In [`ContinuumNetworkModel.java`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumNetworkModel.java#L148-L166), `calculateWlanDelay` and `calculateWanDelay` index the empirical arrays using `Math.min(numOfUsers, experimentalWlanDelay.length - 1)` without calling `uploadStarted`. Thus, when `ContinuumEdgeOrchestrator` queries link delays to evaluate candidate tiers, **the simulation state is strictly unperturbed**.
 
 ---
 
 ## 5. Orchestrator & Policy-Selection Mechanics
 
 ### A. Candidate Evaluation & Objective Cost Function
-In [`ContinuumEdgeOrchestrator.java:70-95`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java#L70-L95), candidate tiers are evaluated at decision time:
+In [`ContinuumEdgeOrchestrator.java:70-95`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java#L70-L95), candidate tiers are evaluated at decision time:
 
 1. **Local Device ($d=0$):**
    - Latency: $T_0 = \frac{\text{cpu\_demand}}{\text{localMips} \cdot \max(0.1, 1 - \text{util}_{local}/100)}$
@@ -161,7 +161,7 @@ The chosen target is mapped to EdgeCloudSim datacenter identifiers:
 - `DEST_CLOUD` (2) $\to$ `SimSettings.CLOUD_DATACENTER_ID` (1000)
 
 **Fidelity Check:** Does the executed destination ever deviate from the intended oracle choice?
-In [`ContinuumMobileDeviceManager.java:169-195`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumMobileDeviceManager.java#L169-L195), if the target VM has sufficient capacity, the task is bound to the exact datacenter returned by the orchestrator. If the VM lacks capacity, the task is dropped (`rejectedDueToVMCapacity`) rather than silently redirected to an unchosen tier. Thus, **executed destinations strictly mirror oracle decisions**.
+In [`ContinuumMobileDeviceManager.java:169-195`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumMobileDeviceManager.java#L169-L195), if the target VM has sufficient capacity, the task is bound to the exact datacenter returned by the orchestrator. If the VM lacks capacity, the task is dropped (`rejectedDueToVMCapacity`) rather than silently redirected to an unchosen tier. Thus, **executed destinations strictly mirror oracle decisions**.
 
 ---
 
@@ -211,22 +211,22 @@ To enable a fair benchmark against the 3-class MLP (`0=LOCAL_DEVICE`, `1=EDGE`, 
 ## 9. Confirmed Issues & Vulnerabilities
 
 ### Issue 1: Fuzzy Logic and MLP Completely Absent from Primary Orchestrator
-- **Location:** [`ContinuumEdgeOrchestrator.java:101-138`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java#L101-L138)
+- **Location:** [`ContinuumEdgeOrchestrator.java:101-138`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java#L101-L138)
 - **Detail:** `ContinuumEdgeOrchestrator` only handles `OBJECTIVE_ORACLE` and `RANDOM`. If a user specifies `orchestrator_policies=FUZZY_LOGIC` or `MLP`, the orchestrator will trigger fallback branches or reject the configuration.
 - **Severity:** High (Required for project completion).
 
 ### Issue 2: `LOCAL_DEVICE` Class Imbalance in Dataset (3.16%)
-- **Location:** [`data/generated/task_offloading_dataset.csv`](file:///home/aishwarya/EdgeCloudSim/data/generated/task_offloading_dataset.csv)
+- **Location:** [`data/generated/task_offloading_dataset.csv`](../../data/generated/task_offloading_dataset.csv)
 - **Detail:** Local device CPU (3,500 MIPS) is 3x slower than Edge CPU (10,000 MIPS). Because WLAN delay is typically only 10–30 ms, the oracle only chooses `LOCAL_DEVICE` for tiny tasks (<1,500 MI).
 - **Severity:** Medium (Requires class weighting in MLP loss function to prevent 0% recall on class 0).
 
 ### Issue 3: In-Memory `sampleCounter` Resets Across Scenario Runs
-- **Location:** [`ContinuumDatasetLogger.java:12`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java#L12)
+- **Location:** [`ContinuumDatasetLogger.java:12`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java#L12)
 - **Detail:** `sampleCounter` starts at 0 on each JVM launch, but appends to existing CSV. `sample_id` restarts from 1 in each scenario. While `(scenario_name, sample_id)` is unique, `sample_id` alone is not a global primary key.
 - **Severity:** Low-to-Medium (Auditing anomaly; does not corrupt training features).
 
 ### Issue 4: Severe Feature Leakage Risk if Entire CSV is Ingested
-- **Location:** [`ContinuumDatasetLogger.java:70-76`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java#L70-L76)
+- **Location:** [`ContinuumDatasetLogger.java:70-76`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java#L70-L76)
 - **Detail:** `est_cost_local`, `est_cost_edge`, `est_cost_cloud` directly reveal $\arg\min$. Training on these columns would cause 100% artificial accuracy without learning genuine state mappings.
 - **Severity:** High (Prevented by strict input feature whitelisting).
 

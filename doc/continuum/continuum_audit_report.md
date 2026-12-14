@@ -25,7 +25,7 @@ The following source files, scripts, configurations, and data artifacts were for
 | **Configurations** | `scripts/continuum/config/applications.xml` | Application profiles, task lengths, arrival rates |
 | **Scenario Properties** | `scripts/continuum/config/continuum_*.properties` | Parameters for LOW, MEDIUM, HIGH, and CONGESTED scenarios |
 | **Dataset File** | `data/generated/task_offloading_dataset.csv` | 18,188 lines (1 header + 18,187 sample records) |
-| **Validation Script** | `scripts/validate_dataset.py` | Schema checks, range checks, leakage assertions |
+| **Validation Script** | `scripts/continuum/python/validate_dataset.py` | Schema checks, range checks, leakage assertions |
 
 ---
 
@@ -84,7 +84,7 @@ The following source files, scripts, configurations, and data artifacts were for
 ## 3. Confirmed Issues
 
 ### Issue 1: `sample_id` Resets on Each Simulation Run (Non-Unique Primary Key Alone)
-- **Location:** [`ContinuumDatasetLogger.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java#L12) (line 12 & line 48)
+- **Location:** [`ContinuumDatasetLogger.java`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java#L12) (line 12 & line 48)
 - **Description:** `sampleCounter` is an in-memory integer initialized to 0 (`private int sampleCounter = 0;`). When `runner.sh` launches separate JVM processes for each scenario (`continuum_low`, `continuum_default`, etc.), each process appends to the existing file using `new FileWriter(file, true)`. In each process, `sampleCounter` restarts from 1.
 - **Evidence:** 
   - Total rows in CSV: 18,187
@@ -93,12 +93,12 @@ The following source files, scripts, configurations, and data artifacts were for
 - **Severity:** Medium (Does not invalidate data, but `sample_id` alone cannot be used as a primary key).
 
 ### Issue 2: Omission of `iteration_id` / `run_id` in Dataset Columns
-- **Location:** [`ContinuumDatasetLogger.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java#L52-L78) (lines 52–78)
+- **Location:** [`ContinuumDatasetLogger.java`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java#L52-L78) (lines 52–78)
 - **Description:** The CSV header records `scenario_name` and `num_devices`, but does not include `iteration_id` or random seed. In the current dataset, all scenarios were run under `iteration=1`. If multiple iterations (Monte Carlo seeds) are executed in future experiments, rows from iteration 1 and iteration 2 would have identical scenario tags without run disambiguation.
 - **Severity:** Low-to-Medium (Affects multi-seed experiments; harmless for current single-seed runs).
 
 ### Issue 3: Critical Feature Leakage Vulnerability in Model Ingestion
-- **Location:** [`ContinuumDatasetLogger.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java#L70-L76) and [`data/generated/task_offloading_dataset.csv`](file:///home/aishwarya/EdgeCloudSim/data/generated/task_offloading_dataset.csv#L1)
+- **Location:** [`ContinuumDatasetLogger.java`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java#L70-L76) and [`data/generated/task_offloading_dataset.csv`](../../data/generated/task_offloading_dataset.csv#L1)
 - **Description:** The dataset CSV records intermediate oracle calculations:
   `est_latency_local`, `est_latency_edge`, `est_latency_cloud`, `est_cost_local`, `est_cost_edge`, `est_cost_cloud`, and `decision_reason`.
   The oracle's decision is literally:
@@ -107,7 +107,7 @@ The following source files, scripts, configurations, and data artifacts were for
 - **Severity:** High (Vulnerability during ML training; requires strict column whitelisting).
 
 ### Issue 4: Incomplete Leakage Assertions in Validation Script
-- **Location:** [`scripts/validate_dataset.py`](file:///home/aishwarya/EdgeCloudSim/scripts/validate_dataset.py#L143-L147) (lines 143–147)
+- **Location:** [`scripts/continuum/python/validate_dataset.py`](../../scripts/continuum/python/validate_dataset.py#L143-L147) (lines 143–147)
 - **Description:** `validate_dataset.py` checks that post-simulation completion metrics (`finish_time`, `actual_exec_time`, `task_failed`, `future_drop`) are absent. However, it does not explicitly define or assert the boundary between input feature columns and audit metadata columns (`est_cost_*`, `est_latency_*`). A developer running the validator might assume that all columns in the CSV are intended model features.
 - **Severity:** Medium.
 
@@ -125,13 +125,13 @@ The following source files, scripts, configurations, and data artifacts were for
 - **Impact on MLP Training:** An unweighted MLP could achieve ~97% top-line accuracy simply by never predicting `LOCAL_DEVICE`. Class re-weighting, focal loss, or stratified sampling is mandatory during MLP training.
 
 ### Potential Issue B: Heuristic Dimensionality in Cost Function
-- **Location:** [`ContinuumEdgeOrchestrator.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java#L89-L94)
+- **Location:** [`ContinuumEdgeOrchestrator.java`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java#L89-L94)
 - **Formula:**
   $$\text{Cost} = \alpha \cdot \text{Latency (seconds)} + (1 - \alpha) \cdot 0.25 \cdot \text{Energy (Joules)}$$
 - **Analysis:** Latency is measured in seconds, whereas Energy is measured in Joules. The scalar coefficient $0.25$ acts as a conversion factor ($0.25\text{ s/J}$). While dimensionally heterogeneous additions are common in heuristic scoring functions, this is an empirical trade-off metric rather than a normalized non-dimensional scalar.
 
 ### Potential Issue C: Unreachable Fallback Branches
-- **Location:** [`ContinuumEdgeOrchestrator.java`](file:///home/aishwarya/EdgeCloudSim/src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java#L114-L121)
+- **Location:** [`ContinuumEdgeOrchestrator.java`](../../src/edu/boun/edgecloudsim/applications/continuum/ContinuumEdgeOrchestrator.java#L114-L121)
 - **Analysis:** In the oracle logic, if none of the primary feasible cost conditions trigger, it falls back to `FALLBACK_EDGE` and `FALLBACK_LOCAL`. In our actual dataset of 18,187 samples, exactly 0 samples hit these fallback branches (100% were chosen by `MIN_COST_EDGE`, `MIN_COST_CLOUD`, or `MIN_COST_LOCAL`). However, if a future scenario rendered all three tiers simultaneously infeasible, line 120 would select `DEST_LOCAL` even though `feasibleLocal` was false.
 
 ---

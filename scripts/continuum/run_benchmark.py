@@ -23,25 +23,38 @@ import re
 import csv
 import json
 import time
+import shutil
 import hashlib
 import subprocess
 from collections import defaultdict
 
-ROOT_DIR = "/home/aishwarya/EdgeCloudSim"
-DATASET_PATH = os.path.join(ROOT_DIR, "data/generated/task_offloading_dataset.csv")
-RESULTS_DIR = os.path.join(ROOT_DIR, "results/benchmark")
-CONFIG_DIR = os.path.join(ROOT_DIR, "scripts/continuum/config/benchmark")
-OUTPUT_DIR = os.path.join(ROOT_DIR, "scripts/continuum/output/benchmark")
-EDGE_DEVICES_XML = os.path.join(ROOT_DIR, "scripts/continuum/config/edge_devices.xml")
-APPLICATIONS_XML = os.path.join(ROOT_DIR, "scripts/continuum/config/applications.xml")
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+DATASET_PATH = os.path.join(ROOT_DIR, "data", "generated", "task_offloading_dataset.csv")
+RESULTS_DIR = os.path.join(ROOT_DIR, "results", "benchmark")
+CONFIG_DIR = os.path.join(ROOT_DIR, "scripts", "continuum", "config", "benchmark")
+OUTPUT_DIR = os.path.join(ROOT_DIR, "scripts", "continuum", "output", "benchmark")
+EDGE_DEVICES_XML = os.path.join(ROOT_DIR, "scripts", "continuum", "config", "edge_devices.xml")
+APPLICATIONS_XML = os.path.join(ROOT_DIR, "scripts", "continuum", "config", "applications.xml")
 
-JAVA_BIN = "/home/aishwarya/jdk-21/bin/java"
-CLASSPATH = (
-    f"{ROOT_DIR}/bin:"
-    f"{ROOT_DIR}/lib/cloudsim-7.0.0-alpha.jar:"
-    f"{ROOT_DIR}/lib/commons-math3-3.6.1.jar:"
-    f"{ROOT_DIR}/lib/colt.jar"
-)
+
+def _resolve_java_bin():
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home:
+        candidate = os.path.join(java_home, "bin", "java.exe" if os.name == "nt" else "java")
+        if os.path.exists(candidate):
+            return candidate
+    if os.path.exists("/home/aishwarya/jdk-21/bin/java"):
+        return "/home/aishwarya/jdk-21/bin/java"
+    return shutil.which("java") or "java"
+
+
+JAVA_BIN = _resolve_java_bin()
+CLASSPATH = os.pathsep.join([
+    os.path.join(ROOT_DIR, "bin"),
+    os.path.join(ROOT_DIR, "lib", "cloudsim-7.0.0-alpha.jar"),
+    os.path.join(ROOT_DIR, "lib", "commons-math3-3.6.1.jar"),
+    os.path.join(ROOT_DIR, "lib", "colt.jar"),
+])
 
 SCENARIOS = {
     "CONTINUUM_LOW": {

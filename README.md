@@ -10,6 +10,7 @@ EdgeCloudSim provides a simulation environment specific to Edge Computing scenar
 
 ## Table of Contents
 - [🚀 What's New](#-whats-new-october-2025)
+- [3-Tier Edge-Cloud Continuum Extension (`continuum`)](#3-tier-edge-cloud-continuum-extension-continuum)
 - [Sample Applications and Tutorials](#sample-applications-and-tutorials)
 - [Quick Start Guide](#quick-start-guide)
 - [Architecture Overview](#edgecloudsim-an-environment-for-performance-evaluation-of-edge-computing-systems)
@@ -37,6 +38,31 @@ EdgeCloudSim provides a simulation environment specific to Edge Computing scenar
 - **Easier Learning Curve**: New tutorials provide step-by-step guidance
 - **Better Code Understanding**: AI-enhanced comments explain complex algorithms
 - **Improved Stability**: CloudSim 7.0.0-alpha provides more reliable simulations
+
+## 3-Tier Edge-Cloud Continuum Extension (`continuum`)
+
+This repository extends EdgeCloudSim with a 3-tier Edge-Cloud Continuum task offloading pipeline (`LOCAL_DEVICE`, `EDGE`, `CLOUD`) comparing `OBJECTIVE_ORACLE`, `FUZZY_LOGIC`, pure-Java `MLP`, and `RANDOM` policies:
+
+- **Java source & tests:** [`src/edu/boun/edgecloudsim/applications/continuum/`](src/edu/boun/edgecloudsim/applications/continuum)
+- **Configs, runners & Python pipeline:** [`scripts/continuum/`](scripts/continuum) (`compile.sh`, `runner.sh`, `run_benchmark.py`, and [`scripts/continuum/python/`](scripts/continuum/python))
+- **Generated dataset & models:** [`data/generated/`](data/generated) and [`models/mlp/`](models/mlp)
+- **Evaluation & benchmark reports:** [`results/`](results)
+- **Continuum documentation & audits:** [`doc/continuum/`](doc/continuum)
+
+### Quick Commands (Continuum)
+```bash
+# Compile continuum application and test suites
+./scripts/continuum/compile.sh
+
+# Run pure-Java unit & parity tests
+java -cp "bin:lib/cloudsim-7.0.0-alpha.jar:lib/commons-math3-3.6.1.jar:lib/colt.jar" \
+  edu.boun.edgecloudsim.applications.continuum.TestContinuumFuzzyController
+java -cp "bin:lib/cloudsim-7.0.0-alpha.jar:lib/commons-math3-3.6.1.jar:lib/colt.jar" \
+  edu.boun.edgecloudsim.applications.continuum.TestContinuumMLPInference
+
+# Validate generated dataset
+python scripts/continuum/python/validate_dataset.py
+```
 
 ## Quick Start Guide
 

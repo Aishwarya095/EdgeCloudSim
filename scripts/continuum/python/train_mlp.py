@@ -650,10 +650,11 @@ def train_pipeline(args):
 
 
 if __name__ == "__main__":
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
     parser = argparse.ArgumentParser(description="Train offline MLP for continuum task offloading.")
-    parser.add_argument("--dataset", type=str, default="/home/aishwarya/EdgeCloudSim/data/generated/task_offloading_dataset.csv")
-    parser.add_argument("--model-dir", type=str, default="/home/aishwarya/EdgeCloudSim/models/mlp")
-    parser.add_argument("--results-dir", type=str, default="/home/aishwarya/EdgeCloudSim/results/mlp")
+    parser.add_argument("--dataset", type=str, default=os.path.join(root_dir, "data", "generated", "task_offloading_dataset.csv"))
+    parser.add_argument("--model-dir", type=str, default=os.path.join(root_dir, "models", "mlp"))
+    parser.add_argument("--results-dir", type=str, default=os.path.join(root_dir, "results", "mlp"))
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=0.001)

@@ -50,7 +50,7 @@ The legacy project at `/home/aishwarya/sdp_pro` is preserved intact and untouche
 - `src/edu/boun/edgecloudsim/applications/continuum/ContinuumDatasetLogger.java`: High-performance, thread-safe CSV logger.
 - `scripts/continuum/config/applications.xml`: 4 balanced application profiles.
 - `scripts/continuum/config/*.properties`: Multi-workload configurations (LOW, MEDIUM, HIGH, CONGESTED).
-- `scripts/validate_dataset.py`: Comprehensive dataset verification and sanity check script.
+- `scripts/continuum/python/validate_dataset.py`: Comprehensive dataset verification and sanity check script.
 
 ### C. Retained as Reference in `/home/aishwarya/sdp_pro`
 - `src/models/Task.java`, `IoTDevice.java`, `EdgeNode.java`, `Cloud.java`, `NetworkModel.java`: Legacy custom simulation classes.
