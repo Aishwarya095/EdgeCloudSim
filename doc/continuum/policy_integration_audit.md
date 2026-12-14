@@ -174,8 +174,8 @@ In [`ContinuumMobileDeviceManager.java:169-195`](../../src/edu/boun/edgecloudsim
   - `delaySensitivity`: Low ($\le 0.5$), Medium ($0.1-0.9$), High ($\ge 0.7$).
   - `edgeUtilization`: Low ($\le 50$), Medium ($30-80$), High ($\ge 70$).
   - `resourceType`: Crisp categorical integer (1=low, 2=high).
-- **Inference & Rules:** Implements 6 Mamdani min-max rules ([lines 107–140](file:///home/aishwarya/sdp_pro/src/fuzzy_logic/FuzzyLogicController.java#L107-L140)).
-- **Defuzzification:** Winner-take-all maximum weight selection ([lines 157–163](file:///home/aishwarya/sdp_pro/src/fuzzy_logic/FuzzyLogicController.java#L157-L163)).
+- **Inference & Rules:** Implements 6 Mamdani min-max rules (`FuzzyLogicController.java`, lines 107–140).
+- **Defuzzification:** Winner-take-all maximum weight selection (`FuzzyLogicController.java`, lines 157–163).
 - **Critical Limitation:** Output strings are restricted to `"LOCAL_EDGE"`, `"OTHER_EDGE"`, and `"CLOUD"`. **It has no concept or rules for `"LOCAL_DEVICE"`.**
 
 ### B. Official EdgeCloudSim Controller (`sample_app4` - `FuzzyEdgeOrchestrator.java`)
