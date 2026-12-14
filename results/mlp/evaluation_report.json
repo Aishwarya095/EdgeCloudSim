@@ -1,0 +1,82 @@
+{
+  "metadata": {
+    "date": "2026-10-14 19:37:58",
+    "random_seed": 42,
+    "dataset": "/home/aishwarya/EdgeCloudSim/data/generated/task_offloading_dataset.csv",
+    "total_dataset_samples": 18187,
+    "split_ratios": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+    "train_samples": 12730,
+    "val_samples": 2727,
+    "test_samples": 2730,
+    "class_weights": [
+      10.555555555555555,
+      0.5472444329808271,
+      0.9277073312928145
+    ],
+    "hyperparameters": {
+      "epochs": 50,
+      "best_epoch": 41,
+      "batch_size": 64,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "hidden1": 64,
+      "hidden2": 32
+    },
+    "training_duration_seconds": 10.58,
+    "inference_latency_microseconds": 0.07
+  },
+  "test_metrics": {
+    "total_samples": 2730,
+    "overall_accuracy": 0.9553113553113554,
+    "balanced_accuracy": 0.9665318139778272,
+    "macro_f1": 0.8643900852010137,
+    "weighted_f1": 0.9603816749127533,
+    "confusion_matrix": [
+      [
+        84,
+        2,
+        0
+      ],
+      [
+        90,
+        1556,
+        18
+      ],
+      [
+        0,
+        12,
+        968
+      ]
+    ],
+    "per_class": {
+      "LOCAL_DEVICE": {
+        "class_id": 0,
+        "support": 86,
+        "support_pct": 3.15018315018315,
+        "precision": 0.4827586206896552,
+        "recall": 0.9767441860465116,
+        "f1": 0.6461538461538461
+      },
+      "EDGE": {
+        "class_id": 1,
+        "support": 1664,
+        "support_pct": 60.952380952380956,
+        "precision": 0.9910828025477707,
+        "recall": 0.9350961538461539,
+        "f1": 0.9622758194186765
+      },
+      "CLOUD": {
+        "class_id": 2,
+        "support": 980,
+        "support_pct": 35.8974358974359,
+        "precision": 0.9817444219066938,
+        "recall": 0.9877551020408163,
+        "f1": 0.9847405900305187
+      }
+    }
+  }
+}
